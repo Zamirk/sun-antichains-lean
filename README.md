@@ -1,37 +1,55 @@
-# Divisibility antichains and Mersenne numbers
+# Sun’s divisibility antichains
 
 [![Lean verification](https://github.com/Zamirk/sun-antichains-lean/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Zamirk/sun-antichains-lean/actions/workflows/verify.yml)
 
-**Ten needs three terms. The number 1,023 needs exactly five.** The allowed terms are $2^j+4^k$ for nonnegative integers $j,k$. Use each value at most once. No chosen value may divide another. A set satisfying this last condition is a divisibility antichain.
+[Illustrated research note (PDF)](Sun-antichains.pdf) · [Proof guide](PROOF.md) · [Lean theorem](Mersenne.lean#L255-L265) · [Reproduce the results](#verification)
 
-For example, $10=2+3+5$ works. The shorter sum $2+8$ fails because $2$ divides $8$. The only remaining two-term sum would repeat $5$.
+**Why does 1,023 need exactly five terms?** In Zhi-Wei Sun’s question, each term has the form $2^j+4^k$ for nonnegative integers $j,k$. The values must be distinct, and no term may divide another. Such a set is a *divisibility antichain*.
 
-Zhi-Wei Sun asked on [OEIS A226806](https://oeis.org/A226806) which integers admit such sums. [@rleshner’s Lean proof](https://github.com/lefttosolve2/open-math-agents/pull/40957) established existence for every integer above one except four. This project studies **how many terms suffice**.
+$$
+1023 = 513 + 258 + 132 + 72 + 48.
+$$
+
+Each term contributes at most two ones in binary. The number 1,023 has ten ones, so four terms cannot suffice. The five terms above attain the minimum.
+
+![Each of the ten binary places occurs once in the five terms.](figures/pairing.svg)
+
+## Exact minima for Mersenne numbers
+
+Let $m(n)$ be the fewest terms in a valid sum for $n$. The [Lean proof](Mersenne.lean#L255-L265) establishes the exact count for every Mersenne number greater than one.
+
+$$
+m(2^r-1)=\left\lceil\frac{r}{2}\right\rceil \qquad (r\ge 2).
+$$
+
+For even $r$, pair the lowest available binary place with the highest and continue inwards. One exponent in each pair is even, giving a power of four. As the terms get smaller, the largest power of two dividing them increases. That prevents one term from dividing another.
+
+Odd lengths need a different construction. For example, $127=65+18+20+24$ uses four terms. The [proof guide](PROOF.md#odd-length) gives the construction for every odd length from three onwards.
 
 ## A sharp logarithmic bound
 
-Let $m(n)$ be the minimum number of terms. For $n\ge 3$ with $n\ne 4$, the Lean proof gives
+For $n\ge 3$ with $n\ne 4$, the [general construction](Antichains.lean#L216-L221) and [binary lower bound](Mersenne.lean#L48-L60) give
 
 $$
 \left\lceil\frac{w_2(n)}{2}\right\rceil
 \le m(n) \le \left\lfloor 3\log_{10} n\right\rfloor,
 $$
 
-where $w_2(n)$ counts the ones in the binary expansion. Each term adds two powers of two. Binary carries can only reduce the number of ones. The upper bound comes from a recursive construction. **The coefficient 3 is sharp** for a bound of the form $m(n)\le C\log_{10} n$ on the whole domain, since $m(10)=3$.
+where $w_2(n)$ counts the ones in the binary expansion. Each carry reduces that count.
+
+**Ten forces the coefficient 3.** The sum $10=2+3+5$ works. No allowed term equals ten. The only distinct pair is $2+8$, and two divides eight. Thus $m(10)=3$. No smaller coefficient works in $m(n)\le C\log_{10} n$ across the full domain. The best asymptotic coefficient is a separate question.
 
 ![Exact counts through 127, with Mersenne targets marked. The upper bound rises from one to six.](figures/minima.svg)
 
-The [data](figures/minima.csv) give a minimizing set for every represented target from 3 to 127. The finite search checks all eligible subsets in this range. The general upper and lower bounds are proved in Lean.
+The [data](figures/minima.csv) give a minimizing set for every represented target from 3 to 127. The finite search illustrates the bounds. Lean proves them for the full range above.
 
-## Exact minima for Mersenne numbers
+## What was submitted
 
-A target $2^r-1$ has $r$ one-bits, so it needs at least $\lceil r/2\rceil$ terms. For every $r\ge 2$ the [Mersenne theorem](Mersenne.lean) attains this minimum.
-
-For even $r$, pair the lowest place with the highest and continue inwards. One exponent in each pair is even, so its power of two is a power of four. For odd lengths the construction can involve a carry, as in $127=65+18+20+24$.
-
-![The ten places of 1023 pair to form 513, 258, 132, 72 and 48. Each column has a single one.](figures/pairing.svg)
-
-[Read the proof guide](PROOF.md) for both constructions, the divisibility checks and the six choices used to prove the general bound.
+| Work | Scope |
+|---|---|
+| [Sun’s question on OEIS A226806](https://oeis.org/A226806) and [@rleshner’s proof](https://github.com/lefttosolve2/open-math-agents/pull/40957) | Every integer above one except four has a valid sum. |
+| [Zamirk’s PR #269860](https://github.com/lefttosolve2/open-math-agents/pull/269860) | A shorter existence proof building on that work. It also bounds the length by $\lfloor\log_2 n\rfloor$ for $n\ge2$ other than four. |
+| This repository | The sharper decimal bound, sharpness at ten, the binary lower bound and exact minima for Mersenne numbers. These extensions are outside the PR. |
 
 ## Build a representation
 
@@ -63,7 +81,5 @@ git diff --exit-code -- figures/
 ```
 
 The [local audit](verification/lean.txt) records 12 axiom checks and two kernel replays. The [Python script](graphs.py) checks examples of the general construction through 20,000, Mersenne lengths 2 through 64 and exact minima through 127. It reproduces both figures and the data table.
-
-[PR #269860](https://github.com/lefttosolve2/open-math-agents/pull/269860) proposes a shorter proof of the original existence statement. The decimal bound and the exact Mersenne minima are developed here.
 
 Samir Kahvedzic ([@Zamirk](https://github.com/Zamirk)) with OpenAI Codex. [Sources and scope](ATTRIBUTION.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE).

@@ -53,3 +53,4 @@ jobs:
         run: |
           python3 graphs.py
           git diff --exit-code -- figures/
+          sha256sum --check SHA256SUMS
